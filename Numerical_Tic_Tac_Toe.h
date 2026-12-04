@@ -1,9 +1,5 @@
-//
-// Created by X VISION on 12/4/2026.
-//
-
 #pragma once
-
+ 
 #include "BoardGame_Framework.h" // Your bgf header
 #include <array>
 #include <memory>
@@ -12,39 +8,48 @@
 #include <vector>
 
 
-class Numerical_Tic_Tac_Toe : public bgf::Board<char> {
+class Numerical_Tic_Tac_ToeBoard : public bgf::Board<int> {
 private:
-    static constexpr char BLANK = ' ';
+    static constexpr char BLANK = 0;
 
 
 public:
-    Numerical_Tic_Tac_Toe();
+    Numerical_Tic_Tac_ToeBoard();
 
 
-    bool update_board(const bgf::Move<char>& move) override;
-    bool undo_move(const bgf::Move<char>& move) override;
-    bool is_win(const bgf::Player<char>& player) const override;
-    bool is_draw(const bgf::Player<char>& player) const override;
+    bool update_board(const bgf::Move<int>& move) override;
+    bool undo_move(const bgf::Move<int>& move) override;
+    bool is_win(const bgf::Player<int>& player) const override;
+    bool is_draw(const bgf::Player<int>& player) const override;
 
 
-    std::unique_ptr<bgf::Board<char>> clone() const override;
-    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+    std::unique_ptr<bgf::Board<int>> clone() const override;
+    std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
 
 
-class NumericalPlayer : public bgf::Player<char> {
+class NumericalPlayer : public bgf::Player<int> {
 private:
-    char opponent_symbol() const;
-    int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+    int opponent_symbol() const;
+    int minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing) const;
 
 
 public:
-    NumericalPlayer(std::string name, char symbol);
+    NumericalPlayer(std::string name, int symbol);
 
 
-    std::optional<bgf::Move<char>> choose_move() override;
+    std::optional<bgf::Move<int>> choose_move() override;
 };
 
 
+class NumericalConsoleUI : public bgf::ConsoleUI<int> {
+public:
+    NumericalConsoleUI();
+    void AINumber() {
+
+    }
 
 
+    std::array<std::shared_ptr<bgf::Player<int>>, 2> setup_players() override;
+    std::optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;
+};

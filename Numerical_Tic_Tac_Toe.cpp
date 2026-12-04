@@ -11,15 +11,15 @@
 // ==================== XOBoard ====================
 
 
-Numerical_Tic_Tac_Toe::Numerical_Tic_Tac_Toe()
-    : bgf::Board<char>(3, 3, BLANK) {
+Numerical_Tic_Tac_ToeBoard::Numerical_Tic_Tac_ToeBoard()
+    : bgf::Board<int>(3, 3, BLANK) {
 }
 
 
-bool Numerical_Tic_Tac_Toe::update_board(const bgf::Move<char>& move) {
+bool Numerical_Tic_Tac_ToeBoard::update_board(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
-    char sym = move.get_symbol();
+    int sym = move.get_symbol();
 
 
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
@@ -33,7 +33,7 @@ bool Numerical_Tic_Tac_Toe::update_board(const bgf::Move<char>& move) {
 }
 
 
-bool Numerical_Tic_Tac_Toe::undo_move(const bgf::Move<char>& move) {
+bool Numerical_Tic_Tac_ToeBoard::undo_move(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
 
@@ -49,8 +49,8 @@ bool Numerical_Tic_Tac_Toe::undo_move(const bgf::Move<char>& move) {
 }
 
 
-bool Numerical_Tic_Tac_Toe::is_win(const bgf::Player<char>& player) const {
-    char s = player.get_symbol();
+bool Numerical_Tic_Tac_ToeBoard::is_win(const bgf::Player<int>& player) const {
+    int s = player.get_symbol();
 
 
     for (int i = 0; i < 3; ++i) {
@@ -66,18 +66,18 @@ bool Numerical_Tic_Tac_Toe::is_win(const bgf::Player<char>& player) const {
 }
 
 
-bool Numerical_Tic_Tac_Toe::is_draw(const bgf::Player<char>& player) const {
+bool Numerical_Tic_Tac_ToeBoard::is_draw(const bgf::Player<int>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
 
-std::unique_ptr<bgf::Board<char>> Numerical_Tic_Tac_Toe::clone() const {
-    return std::make_unique<Numerical_Tic_Tac_Toe>(*this);
+std::unique_ptr<bgf::Board<int>> Numerical_Tic_Tac_ToeBoard::clone() const {
+    return std::make_unique<Numerical_Tic_Tac_ToeBoard>(*this);
 }
 
 
-std::vector<bgf::Move<char>> Numerical_Tic_Tac_Toe::get_valid_moves(char symbol) const {
-    std::vector<bgf::Move<char>> moves;
+std::vector<bgf::Move<int>> Numerical_Tic_Tac_ToeBoard::get_valid_moves(int symbol) const {
+    std::vector<bgf::Move<int>> moves;
     moves.reserve(9 - n_moves);
 
 
@@ -95,19 +95,19 @@ std::vector<bgf::Move<char>> Numerical_Tic_Tac_Toe::get_valid_moves(char symbol)
 // ==================== XOMinimaxPlayer ====================
 
 
-NumericalPlayer::NumericalPlayer(std::string name, char symbol)
-    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+NumericalPlayer::NumericalPlayer(std::string name, int symbol)
+    : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI) {
 }
 
 
-char NumericalPlayer::opponent_symbol() const {
-    return (this->symbol == 'X') ? 'O' : 'X';
+int NumericalPlayer::opponent_symbol() const {
+    return (this->symbol == symbol%2) ? !(symbol%2) : symbol%2;
 }
 
 
-int NumericalPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+int NumericalPlayer::minimax(bgf::Board<int>& sim_board, int depth, bool is_maximizing) const {
+    bgf::Player<int> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<int> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
 
 
     if (sim_board.is_win(self_probe)) return 10 - depth;
@@ -135,21 +135,21 @@ int NumericalPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_max
     }
 }
 
-std::optional<bgf::Move<char>> NumericalPlayer::choose_move() {
-    const bgf::Board<char>* board = this->get_board_ptr();
+std::optional<bgf::Move<int>> NumericalPlayer::choose_move() {
+    const bgf::Board<int>* board = this->get_board_ptr();
     if (!board) return std::nullopt;
 
 
-    std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
+    std::unique_ptr<bgf::Board<int>> sim_board = board->clone();
     if (!sim_board) return std::nullopt;
 
 
-    std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
+    std::vector<bgf::Move<int>> candidates = sim_board->get_valid_moves(this->symbol);
     if (candidates.empty()) return std::nullopt;
 
 
     int best_score = std::numeric_limits<int>::min();
-    std::optional<bgf::Move<char>> best_move = std::nullopt;
+    std::optional<bgf::Move<int>> best_move = std::nullopt;
 
 
     for (const auto& move : candidates) {
@@ -166,5 +166,53 @@ std::optional<bgf::Move<char>> NumericalPlayer::choose_move() {
 
 
     return best_move;
+
+
+    // ==================== XOConsoleUI ====================
+
+
+    NumericalConsoleUI::NumericalConsoleUI(): bgf::ConsoleUI<int>(3) {
+    }
+
+
+    std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
+        auto create_player = [this](const std::string& label, int symbol) -> std::shared_ptr<bgf::Player<int>> {
+            std::string name = prompt_player_name(label);
+            bgf::PlayerType type = prompt_player_type(label);
+
+
+            switch (type) {
+                case bgf::PlayerType::RANDOM:
+                    return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
+                case bgf::PlayerType::AI:
+                    return std::make_shared<NumericalConsoleUI>(name, symbol);
+                case bgf::PlayerType::HUMAN:
+                default:
+                    return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
+            }
+        };
+
+
+        return {
+            create_player("Player even", int no ),
+            create_player("Player odd", int no)
+        };
+    }
+
+
+    std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
+        int x, y;
+        std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
+            << "), enter x and y (0 to 2): ";
+
+
+        while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+        }
+
+
+        return bgf::Move<int>(x, y, player.get_symbol());
 }
 
