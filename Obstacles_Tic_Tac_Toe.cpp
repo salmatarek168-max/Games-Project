@@ -44,17 +44,57 @@ bool ObstaclesBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
 
-   for (int i = 0; i < rows; ++i) {
-       for (int j = 0; j < columns; ++j) {
-           for (int k = 0; k < 4; ++k) {
+   for (int x = 0; x < rows; x++) {
+       for (int y = 0; y < columns; y++) {
+
+           if ((board[x][y] != s)){
+               continue;
            }
+
+           int countX = 1;
+           int countY = 1;
+           int countZ = 1;
+           int countM = 1;
+
+           for (int k = 1; k < 4; k++)
+           {
+               if (x<3)
+               {
+                   if ((board[x+k][y] == s)) {
+                       countX++;
+                   }
+               }
+
+               if (y<3) {
+                   if ((board[x][y+k] == s)) {
+                       countY++;
+                   }
+               }
+
+               if (x<3 && y<3) {
+                   if ((board[x+k][y+k] == s)) {
+                       countZ++;
+                   }
+               }
+
+               if (x>=3 && y<3) {
+                   if ((board[x-k][y+k] == s)) {
+                       countM++;
+                   }
+               }
+           }
+
+
+
+           if (countX == 4 || countY == 4 || countZ == 4 || countM == 4) {
+               return true;
+           }
+
        }
+
    }
 
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s && board[3][3]) ||
-        (board[2][2] && board[3][3] == s && board[4][4] == s && board[5][5] == s)||
-        (board[0][5] == s && board[1][4] == s && board[2][3] == s && board[3][2] == s) ||
-            (board[3][2] == s && board[4][1] == s && board[4][5] == s);
+  return false;
 }
 
 
