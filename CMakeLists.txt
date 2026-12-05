@@ -10,4 +10,6 @@ add_executable(Games_Project
         BoardGame_Framework.h
         Numerical_Tic_Tac_Toe.cpp
         Numerical_Tic_Tac_Toe.h
-        )
+        Obstacles_Tic_Tac_Toe.h
+        Obstacles_Tic_Tac_Toe.cpp
+)
