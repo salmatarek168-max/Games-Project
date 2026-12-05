@@ -166,8 +166,7 @@ std::optional<bgf::Move<int>> NumericalPlayer::choose_move() {
 
 
     return best_move;
-
-
+}
     // ==================== XOConsoleUI ====================
 
 
@@ -185,7 +184,7 @@ std::optional<bgf::Move<int>> NumericalPlayer::choose_move() {
                 case bgf::PlayerType::RANDOM:
                     return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
                 case bgf::PlayerType::AI:
-                    return std::make_shared<NumericalConsoleUI>(name, symbol);
+                    return std::make_shared<NumericalPlayer>(name, symbol);
                 case bgf::PlayerType::HUMAN:
                 default:
                     return std::make_shared<bgf::Player<int>>(name, symbol, bgf::PlayerType::HUMAN);
@@ -194,8 +193,8 @@ std::optional<bgf::Move<int>> NumericalPlayer::choose_move() {
 
 
         return {
-            create_player("Player even", int no ),
-            create_player("Player odd", int no)
+            create_player("Player even",0 ),
+            create_player("Player odd", 1)
         };
     }
 
