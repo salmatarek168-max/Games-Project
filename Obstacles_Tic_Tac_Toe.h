@@ -24,7 +24,7 @@ public:
 
 class ObstaclesConsoleUI : public ConsoleUI<char> {
 public:
-    ObstaclesConsoleUI() : ConsoleUI<char>(6) {
+    ObstaclesConsoleUI() : ConsoleUI<char>(3) {
 
     }
     std::array<std::shared_ptr<Player<char>>, 2> setup_players() override;
