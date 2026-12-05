@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.2)
+cmake_minimum_required(VERSION 3.20)
 project(Games_Project)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -10,4 +10,6 @@ add_executable(Games_Project
         BoardGame_Framework.h
         Numerical_Tic_Tac_Toe.cpp
         Numerical_Tic_Tac_Toe.h
-        )
+        Obstacles_Tic_Tac_Toe.h
+        Obstacles_Tic_Tac_Toe.cpp
+)
