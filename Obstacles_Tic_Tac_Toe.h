@@ -6,7 +6,8 @@ class ObstaclesBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
     static constexpr char Obstacle = '#';
-
+    void spawnObstacles();
+   
 public:
     ObstaclesBoard();
     bool update_board(const bgf::Move<char>& move) override;
