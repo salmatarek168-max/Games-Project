@@ -10,8 +10,8 @@
 
 class Numerical_Tic_Tac_ToeBoard : public bgf::Board<int> {
 private:
-    static constexpr char BLANK = 0;
-
+    static constexpr int BLANK = 0;
+    bool numbers[10]={false,false,false,false,false,false,false,false,false};
 
 public:
     Numerical_Tic_Tac_ToeBoard();
