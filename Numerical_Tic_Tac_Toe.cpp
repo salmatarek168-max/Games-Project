@@ -50,19 +50,24 @@ bool Numerical_Tic_Tac_ToeBoard::undo_move(const bgf::Move<int>& move) {
 
 
 bool Numerical_Tic_Tac_ToeBoard::is_win(const bgf::Player<int>& player) const {
-    int s = player.get_symbol();
+    //int s = player.get_symbol();
 
 
     for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
-            return true;
+        if ( ((board[i][0]!=BLANK && board[i][1]!=BLANK && board[i][2]!=BLANK) &&
+            (board[i][0] + board[i][1] + board[i][2] == 15)) ||
+            ((board[0][i]!=BLANK && board[1][i]!=BLANK && board[2][i]!=BLANK) &&
+            (board[0][i] + board[1][i] + board[2][i] == 15))) {
+                return true;
         }
     }
-
-
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    if (((board[0][0]!=BLANK && board[1][1]!=BLANK && board[2][2]!=BLANK) &&
+            (board[0][0] + board[1][1] + board[2][2] == 15)) ||
+            ((board[0][2]!=BLANK && board[1][1]!=BLANK && board[2][0]!=BLANK) &&
+            (board[0][2] + board[1][1] + board[2][0] == 15))){
+            return true;
+            }
+    return false;
 }
 
 
