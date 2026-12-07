@@ -6,7 +6,8 @@ class ObstaclesBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
     static constexpr char Obstacle = '#';
-
+    void spawnObstacles();
+   
 public:
     ObstaclesBoard();
     bool update_board(const bgf::Move<char>& move) override;
@@ -16,6 +17,21 @@ public:
 
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
+
+//
+// class XOMinimaxPlayer : public bgf::Player<char> {
+// private:
+//     char opponent_symbol() const;
+//     int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+//
+//
+// public:
+//     XOMinimaxPlayer(std::string name, char symbol);
+//
+//
+//     std::optional<bgf::Move<char>> choose_move() override;
+// };
+//
 
 
 class ObstaclesConsoleUI : public bgf::ConsoleUI<char> {

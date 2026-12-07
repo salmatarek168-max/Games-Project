@@ -25,9 +25,12 @@ bool Numerical_Tic_Tac_ToeBoard::update_board(const bgf::Move<int>& move) {
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
         return false;
     }
-
+    if (sym<1 || sym>9) {return false;}
+    if (numbers[sym]==true){return false;}
+    if ((n_moves%2==0 && sym%2==0) || (n_moves%2==1 && sym%2==1)) {return false;}
 
     board[x][y] = sym;
+    numbers[sym]=true;
     ++n_moves;
     return true;
 }
@@ -36,7 +39,7 @@ bool Numerical_Tic_Tac_ToeBoard::update_board(const bgf::Move<int>& move) {
 bool Numerical_Tic_Tac_ToeBoard::undo_move(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
-
+    int sym = move.get_symbol();
 
     if (!in_bounds(x, y) || board[x][y] == BLANK) {
         return false;
@@ -44,6 +47,7 @@ bool Numerical_Tic_Tac_ToeBoard::undo_move(const bgf::Move<int>& move) {
 
 
     board[x][y] = BLANK;
+    numbers[sym] = false;
     --n_moves;
     return true;
 }
@@ -83,14 +87,19 @@ std::unique_ptr<bgf::Board<int>> Numerical_Tic_Tac_ToeBoard::clone() const {
 
 std::vector<bgf::Move<int>> Numerical_Tic_Tac_ToeBoard::get_valid_moves(int symbol) const {
     std::vector<bgf::Move<int>> moves;
-    moves.reserve(9 - n_moves);
+    moves.reserve(45);
 
 
     for (int i = 0; i < rows; ++i) {
         for (int j = 0; j < columns; ++j) {
             if (board[i][j] == BLANK) {
-                moves.emplace_back(i, j, symbol);
+                for (int k = 1; k < 10; ++k) {
+                    if (numbers[k]) continue;        // already used
+                    if (k % 2 != symbol) continue;   // wrong group (1 = odd, 0 = even)
+                    moves.emplace_back(i, j, k);
+                }
             }
+
         }
     }
     return moves;
@@ -106,7 +115,7 @@ NumericalPlayer::NumericalPlayer(std::string name, int symbol)
 
 
 int NumericalPlayer::opponent_symbol() const {
-    return (this->symbol == symbol%2) ? !(symbol%2) : symbol%2;
+    return 1-symbol;
 }
 
 
@@ -198,25 +207,25 @@ std::optional<bgf::Move<int>> NumericalPlayer::choose_move() {
 
 
         return {
-            create_player("Player even",0 ),
-            create_player("Player odd", 1)
+            create_player("Player odd",1 ),
+            create_player("Player even", 0)
         };
     }
 
 
     std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
-        int x, y;
-        std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-            << "), enter x and y (0 to 2): ";
+        int x, y,number;
+        std::cout << "\n" << player.get_name() << " (" << (player.get_symbol()==1? "odd":"even")
+            << "), enter x and y (0 to 2) and Number: ";
 
 
-        while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+        while (!(std::cin >> x >> y >> number) || x < 0 || x > 2 || y < 0 || y > 2 || number<1 || number>9) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+            std::cout << "Invalid input. Please enter two numbers between 0 and 2 and value (1->9): ";
         }
 
 
-        return bgf::Move<int>(x, y, player.get_symbol());
+        return bgf::Move<int>(x, y, number);
 }
 
