@@ -55,6 +55,7 @@ bool Numerical_Tic_Tac_ToeBoard::undo_move(const bgf::Move<int>& move) {
 
 bool Numerical_Tic_Tac_ToeBoard::is_win(const bgf::Player<int>& player) const {
     //int s = player.get_symbol();
+    int sym = player.get_symbol();
 
 
     for (int i = 0; i < 3; ++i) {
