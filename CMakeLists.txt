@@ -12,4 +12,6 @@ add_executable(Games_Project
         Numerical_Tic_Tac_Toe.h
         Obstacles_Tic_Tac_Toe.h
         Obstacles_Tic_Tac_Toe.cpp
+        FiveByFive_TTT.cpp
+        FiveByFive_TTT.h
 )

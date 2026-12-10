@@ -2,12 +2,22 @@
 #include "XO_Game.h"
 #include "Numerical_Tic_Tac_Toe.h"
 #include "Obstacles_Tic_Tac_Toe.h"
+#include "FiveByFive_TTT.h"
 #include <iostream>
 
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_five_by_five() {
+    auto ui = std::make_shared<FiveByFiveConsoleUI>();
+    auto board = std::make_shared<FiveByFive_TTT>();
     auto players = ui->setup_players();
 
 
@@ -42,7 +52,8 @@ int main() {
             << "==============================\n"
             << "1. Classic X-O (3x3)\n"
             <<"2.Numerical_Tic_Tac_Toe\n"
-            <<"3.Obstacles_Tic_Tac_Toe\n"
+            <<"3.Five_By_Five Tic Tac Toe\n"
+            <<"9.Obstacles_Tic_Tac_Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -66,6 +77,9 @@ int main() {
                 play_numerical();
                 break;
             case 3:
+                play_five_by_five();
+                break;
+            case 9:
                 play_Obstacles();
                 break;  
             default:
