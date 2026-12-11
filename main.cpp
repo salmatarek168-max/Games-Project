@@ -6,8 +6,6 @@
 #include "word_TicTacToe.h"
 #include <iostream>
 
-#include "Misere_Tic_Tac_Toe.h"
-
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
@@ -56,15 +54,6 @@ void play_Obstacles() {
     game.run();
 }
 
-void play_misere() {
-    auto ui = std::make_shared<Misere_Tic_Tac_ToeConsoleUI>();
-    auto board = std::make_shared<Misere_Tic_Tac_ToeBoard>();
-    auto players = ui->setup_players();
-
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 int main() {
     while (true) {
@@ -75,7 +64,6 @@ int main() {
             <<"2.Numerical_Tic_Tac_Toe\n"
             <<"3.Five_By_Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
-            <<"5.Misere Tic Tac Toe\n"
             <<"9.Obstacles_Tic_Tac_Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
@@ -104,9 +92,6 @@ int main() {
                 break;
             case 4:
                 play_word();
-                break;
-            case 5:
-                play_misere();
                 break;
             case 9:
                 play_Obstacles();
