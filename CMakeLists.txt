@@ -14,4 +14,10 @@ add_executable(Games_Project
         Obstacles_Tic_Tac_Toe.cpp
         FiveByFive_TTT.cpp
         FiveByFive_TTT.h
+        word_TicTacToe.cpp
+        word_TicTacToe.h
+        dic.txt
+
+
 )
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dic.txt ${CMAKE_CURRENT_BINARY_DIR}/dic.txt COPYONLY)
