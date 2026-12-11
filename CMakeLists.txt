@@ -17,6 +17,13 @@ add_executable(Games_Project
         word_TicTacToe.cpp
         word_TicTacToe.h
         dic.txt
+        Misere_Tic_Tac_Toe.cpp
+        Misere_Tic_Tac_Toe.h
+        SUS_TTT.h
+        SUS_TTT.cpp
+        FourInARow_TTT.h
+        FourInARow_TTT.cpp
+
 
 
 )

@@ -7,6 +7,7 @@
 #include "FourInARow_TTT.h"
 #include "SUS_TTT.h"
 #include <iostream>
+#include "Misere_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -55,6 +56,17 @@ void play_word() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_misere() {
+    auto ui = std::make_shared<Misere_Tic_Tac_ToeConsoleUI>();
+    auto board = std::make_shared<Misere_Tic_Tac_ToeBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 void play_numerical() {
     auto ui = std::make_shared<NumericalConsoleUI>();
     auto board = std::make_shared<Numerical_Tic_Tac_ToeBoard>();
@@ -85,6 +97,7 @@ int main() {
             << "2.Four in a row \n"
             <<"3.Five_By_Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
+            <<"5.Misere Tic Tac Toe\n"
             <<"9.Numerical_Tic_Tac_Toe\n"
             <<"10.Obstacles_Tic_Tac_Toe\n"
             << "13.Classic X-O (3x3)\n"
@@ -115,6 +128,9 @@ int main() {
                 break;
             case 4:
                 play_word();
+                break;
+            case 5:
+                play_misere();
                 break;
             case 9:
                 play_numerical();
