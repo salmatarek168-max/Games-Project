@@ -19,6 +19,8 @@ add_executable(Games_Project
         dic.txt
         FourInARow_TTT.cpp
         FourInARow_TTT.h
+        SUS_TTT.cpp
+        SUS_TTT.h
 
 
 )
