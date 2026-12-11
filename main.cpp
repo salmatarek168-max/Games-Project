@@ -4,9 +4,9 @@
 #include "Obstacles_Tic_Tac_Toe.h"
 #include "FiveByFive_TTT.h"
 #include "word_TicTacToe.h"
+#include "FourInARow_TTT.h"
+#include "SUS_TTT.h"
 #include <iostream>
-
-#include "Misere_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -18,6 +18,25 @@ void play_xo() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_SUS() {
+    auto ui = std::make_shared<SUSConsoleUI>();
+    auto board = std::make_shared<SUSBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_FourInARow() {
+    auto ui = std::make_shared<Connect4UI>();
+    auto board = std::make_shared<Connect4Board>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 void play_five_by_five() {
     auto ui = std::make_shared<FiveByFiveConsoleUI>();
     auto board = std::make_shared<FiveByFive_TTT>();
@@ -56,27 +75,19 @@ void play_Obstacles() {
     game.run();
 }
 
-void play_misere() {
-    auto ui = std::make_shared<Misere_Tic_Tac_ToeConsoleUI>();
-    auto board = std::make_shared<Misere_Tic_Tac_ToeBoard>();
-    auto players = ui->setup_players();
-
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
 
 int main() {
     while (true) {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            <<"2.Numerical_Tic_Tac_Toe\n"
+            << "1.SUS \n"
+            << "2.Four in a row \n"
             <<"3.Five_By_Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
-            <<"5.Misere Tic Tac Toe\n"
-            <<"9.Obstacles_Tic_Tac_Toe\n"
+            <<"9.Numerical_Tic_Tac_Toe\n"
+            <<"10.Obstacles_Tic_Tac_Toe\n"
+            << "13.Classic X-O (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -94,10 +105,10 @@ int main() {
 
         switch (choice) {
             case 1:
-                play_xo();
+                 play_SUS();
                 break;
             case 2:
-                play_numerical();
+                play_FourInARow();
                 break;
             case 3:
                 play_five_by_five();
@@ -105,12 +116,15 @@ int main() {
             case 4:
                 play_word();
                 break;
-            case 5:
-                play_misere();
-                break;
             case 9:
+                play_numerical();
+                break;
+            case 10:
                 play_Obstacles();
-                break;  
+                break;
+            case 13:
+                play_xo();
+                break;
             default:
                 std::cout << "Invalid choice. Try again.\n";
                 break;
