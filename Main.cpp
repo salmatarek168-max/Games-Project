@@ -8,6 +8,7 @@
 #include "SUS_TTT.h"
 #include <iostream>
 #include "Misere_Tic_Tac_Toe.h"
+#include "Infinity_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -87,6 +88,16 @@ void play_Obstacles() {
     game.run();
 }
 
+void play_Infinity() {
+    auto ui = std::make_shared<InfinityConsoleUI>();
+    auto board = std::make_shared<InfinityBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 
 int main() {
     while (true) {
@@ -100,6 +111,7 @@ int main() {
             <<"5.Misere Tic Tac Toe\n"
             <<"9.Numerical_Tic_Tac_Toe\n"
             <<"10.Obstacles_Tic_Tac_Toe\n"
+            <<"11.Infinity_Tic_Tac_Toe\n"
             << "13.Classic X-O (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
@@ -137,6 +149,9 @@ int main() {
                 break;
             case 10:
                 play_Obstacles();
+                break;
+            case 11:
+                play_Infinity();
                 break;
             case 13:
                 play_xo();
