@@ -23,7 +23,12 @@ add_executable(Games_Project
         SUS_TTT.cpp
         FourInARow_TTT.h
         FourInARow_TTT.cpp
-
+        Misere_Tic_Tac_Toe.cpp
+        Misere_Tic_Tac_Toe.h
+        Infinity_Tic_Tac_Toe.cpp
+        Infinity_Tic_Tac_Toe.h
+        Memory_Tic_Tac_Toe.h
+        Memory_Tic_Tac_Toe.cpp
 
 
 )
