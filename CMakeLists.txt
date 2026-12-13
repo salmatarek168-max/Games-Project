@@ -25,6 +25,8 @@ add_executable(Games_Project
         FourInARow_TTT.cpp
         Infinity_Tic_Tac_Toe.cpp
         Infinity_Tic_Tac_Toe.h
+        Memory_Tic_Tac_Toe.h
+        Memory_Tic_Tac_Toe.cpp
 
 
 )

@@ -112,6 +112,9 @@ bool Connect4Board::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 42 && !is_win(player);
 }
 
+std::unique_ptr<bgf::Board<char>> Connect4Board::clone() const {
+    return std::make_unique<Connect4Board>(*this);
+}
 
 std::vector<bgf::Move<char>> Connect4Board::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
