@@ -28,6 +28,10 @@ void play_SUS() {
 
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
+
+
+    cout << "Final Score S: " << board->getScoreS() <<" | U: " << board->getScoreU() <<endl;
+
 }
 
 void play_FourInARow() {
