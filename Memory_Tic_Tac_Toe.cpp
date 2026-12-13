@@ -66,6 +66,17 @@ bool MemoryBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_win(player);
 }
 
+std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
+    auto display = board;
+    for (int i=0 ; i < rows; i++) {
+        for (int j=0 ; j < columns ; j++) {
+            if (display[i][j] == 'X' || display[i][j] == 'O') {
+                display[i][j] = '*';
+            }
+        }
+    }
+    return display;
+}
 
 std::unique_ptr<bgf::Board<char>> MemoryBoard::clone() const {
     return std::make_unique<MemoryBoard>(*this);
