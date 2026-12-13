@@ -24,7 +24,5 @@ add_executable(Games_Project
         FourInARow_TTT.h
         FourInARow_TTT.cpp
 
-
-
 )
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dic.txt ${CMAKE_CURRENT_BINARY_DIR}/dic.txt COPYONLY)
