@@ -11,7 +11,9 @@
 class SUSBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-
+    int score_S =0;
+    int score_U =0;
+    int scoreCounter(int S,int U);
 
 public:
     SUSBoard();
@@ -20,6 +22,13 @@ public:
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
 
+    int getScoreS() {
+        return score_S;
+    }
+
+    int getScoreU() {
+        return score_U;
+    }
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;

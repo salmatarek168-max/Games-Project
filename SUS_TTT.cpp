@@ -25,8 +25,33 @@ bool SUSBoard::update_board(const bgf::Move<char>& move) {
 
     board[x][y] = sym;
     ++n_moves;
+
+    int points = scoreCounter(x, y);
+    if (sym == 'U') {
+        score_U += points;
+    }
+    else {
+        score_S += points;
+    }
+
+    cout << "Score S: " << score_S <<" | U: " << score_U <<endl;
+
+
     return true;
 }
+
+int SUSBoard::scoreCounter(int x, int y) {
+    int count = 0;
+
+            if (board[x][0] == 'S' && board[x][1] == 'U' && board[x][2] == 'S') count++;
+            if (board[0][y] == 'S' && board[1][y] == 'U' && board[2][y] == 'S') count++;
+
+            if (x==y && board[0][0] == 'S' && board[1][1] == 'U' && board[2][2] == 'S') count++;
+            if (x+y==2 && board[0][2] == 'S' && board[1][1] == 'U' && board[2][0] == 'S') count++;
+
+    return count;
+    }
+
 
 
 bool SUSBoard::undo_move(const bgf::Move<char>& move) {
@@ -38,32 +63,35 @@ bool SUSBoard::undo_move(const bgf::Move<char>& move) {
         return false;
     }
 
-
     board[x][y] = BLANK;
     --n_moves;
+
+    int points = scoreCounter(x, y);
+    if (board[x][y] == 'U') score_U -= points;
+    else                    score_S -= points;
+
     return true;
 }
 
-
 bool SUSBoard::is_win(const bgf::Player<char>& player) const {
+    if (n_moves<9) return false;
     char s = player.get_symbol();
 
-
-    for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
-            return true;
-        }
+    if (score_S > score_U && s == 'S') {
+        return true;
+    }
+    else if (score_S < score_U && s == 'U') {
+        return true;
     }
 
+    return false;
 
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+
 }
 
 
 bool SUSBoard::is_draw(const bgf::Player<char>& player) const {
-    return n_moves == 9 && !is_win(player);
+    return n_moves == 9 && score_S == score_U;
 }
 
 
@@ -192,8 +220,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> SUSConsoleUI::setup_players() 
 
 
     return {
-        create_player("Player X", 'X'),
-        create_player("Player O", 'O')
+        create_player("Player S", 'S'),
+        create_player("Player U", 'U')
     };
 }
 
