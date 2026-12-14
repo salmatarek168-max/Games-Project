@@ -11,6 +11,7 @@
 #include "Infinity_Tic_Tac_Toe.h"
 #include "Memory_Tic_Tac_Toe.h"
 #include "FourByFour_Tic_Tac_Toe.h"
+#include "Pyramid_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -54,6 +55,17 @@ void play_five_by_five() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+
+void play_pyramid() {
+    auto ui = std::make_shared<PyramidConsoleUI>();
+    auto board = std::make_shared<PyramidBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 void play_word() {
     auto ui = std::make_shared<wordConsoleUI>();
     auto board = std::make_shared<word_board>();
@@ -134,7 +146,8 @@ int main() {
             <<"3.Five By Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
             <<"5.Misere Tic Tac Toe\n"
-            <<"7.Four By Four Tic Tac Toe"
+            <<"7.Four By Four Tic Tac Toe\n"
+            <<"8.Pyramid Tic Tac Toe\n"
             <<"9.Numerical Tic Tac Toe\n"
             <<"10.Obstacles_Tic Tac Toe\n"
             <<"11.Infinity_Tic Tac Toe\n"
@@ -173,6 +186,9 @@ int main() {
                 break;
             case 7:
                 play_four_by_four();
+                break;
+            case 8:
+                play_pyramid();
                 break;
             case 9:
                 play_numerical();
