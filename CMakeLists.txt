@@ -33,6 +33,7 @@ add_executable(Games_Project
         FourByFour_Tic_Tac_Toe.h
         Pyramid_Tic_Tac_Toe.cpp
         Pyramid_Tic_Tac_Toe.h
-       
+        Diamond_Tic_Tac_Toe.cpp
+        Diamond_Tic_Tac_Toe.h
 )
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/dic.txt ${CMAKE_CURRENT_BINARY_DIR}/dic.txt COPYONLY)
