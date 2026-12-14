@@ -29,6 +29,11 @@ add_executable(Games_Project
         Infinity_Tic_Tac_Toe.h
         Memory_Tic_Tac_Toe.h
         Memory_Tic_Tac_Toe.cpp
+        FourByFour_Tic_Tac_Toe.cpp
+        FourByFour_Tic_Tac_Toe.h
+       
+
+
 
 
 )

@@ -10,6 +10,7 @@
 #include "Misere_Tic_Tac_Toe.h"
 #include "Infinity_Tic_Tac_Toe.h"
 #include "Memory_Tic_Tac_Toe.h"
+#include "FourByFour_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -73,6 +74,16 @@ void play_misere() {
     game.run();
 }
 
+void play_four_by_four() {
+    auto ui = std::make_shared<FourByFourConsoleUI>();
+    auto board = std::make_shared<FourByFourBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 void play_numerical() {
     auto ui = std::make_shared<NumericalConsoleUI>();
     auto board = std::make_shared<Numerical_Tic_Tac_ToeBoard>();
@@ -120,13 +131,14 @@ int main() {
             << "==============================\n"
             << "1.SUS \n"
             << "2.Four in a row \n"
-            <<"3.Five_By_Five Tic Tac Toe\n"
+            <<"3.Five By Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
             <<"5.Misere Tic Tac Toe\n"
-            <<"9.Numerical_Tic_Tac_Toe\n"
-            <<"10.Obstacles_Tic_Tac_Toe\n"
-            <<"11.Infinity_Tic_Tac_Toe\n"
-            <<"12.Memory_Tic_Tac_Toe\n"
+            <<"7.Four By Four Tic Tac Toe"
+            <<"9.Numerical Tic Tac Toe\n"
+            <<"10.Obstacles_Tic Tac Toe\n"
+            <<"11.Infinity_Tic Tac Toe\n"
+            <<"12.Memory_Tic Tac Toe\n"
             << "13.Classic X-O (3x3)\n"
             << "0. Exit\n"
             << "Choose a game: ";
@@ -158,6 +170,9 @@ int main() {
                 break;
             case 5:
                 play_misere();
+                break;
+            case 7:
+                play_four_by_four();
                 break;
             case 9:
                 play_numerical();
