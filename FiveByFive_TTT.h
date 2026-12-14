@@ -1,5 +1,5 @@
 #pragma once
- 
+
 #include "BoardGame_Framework.h" // Your bgf header
 #include <array>
 #include <memory>
@@ -32,7 +32,8 @@ public:
 class FiveByFiveMinimaxPlayer : public bgf::Player<char> {
 private:
     char opponent_symbol() const;
-    int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+    int evaluate(const bgf::Board<char>& sim_board) const;
+    int minimax(bgf::Board<char>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const;
 
 
 public:

@@ -35,18 +35,19 @@ public:
 };
 
 
-// class XOMinimaxPlayer : public bgf::Player<char> {
-// private:
-//     char opponent_symbol() const;
-//     int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
-//
-//
-// public:
-//     XOMinimaxPlayer(std::string name, char symbol);
-//
-//
-//     std::optional<bgf::Move<char>> choose_move() override;
-// };
+class SUSMinimaxPlayer : public bgf::Player<char> {
+private:
+    static constexpr char BLANK = ' ';
+    char opponent_symbol() const;
+    int count_points(const std::array<std::array<char, 3>, 3>& grid, int x, int y) const;
+    int minimax(std::array<std::array<char, 3>, 3>& grid, int depth, bool is_maximizing,
+                int score_self, int score_opp) const;
+
+public:
+    SUSMinimaxPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
 
 
 class SUSConsoleUI : public bgf::ConsoleUI<char> {
