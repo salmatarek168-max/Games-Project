@@ -194,6 +194,82 @@ int FourByFourBoard::count_sequences(char sym) const {
 }
 
 
+// ==================== FourByFourMinimaxPlayer ====================
+
+
+FourByFourMinimaxPlayer::FourByFourMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+
+char FourByFourMinimaxPlayer::opponent_symbol() const {
+    // AI: the opponent is simply the other letter
+    return (this->symbol == 'X') ? 'O' : 'X';
+}
+
+
+int FourByFourMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
+    // AI: FourByFourBoard::is_win checks the symbol of the player it is given, so we need one probe per side
+    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
+    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+
+
+    // AI: a faster win scores higher and a faster loss scores lower
+    if (sim_board.is_win(self_probe)) return 10 - depth;
+    if (sim_board.is_win(opp_probe)) return depth - 10;
+    // AI: this game has no draw, so the search could go on forever, stop after 4 moves to stay fast
+    if (depth >= 4) return 0;
+
+
+    char mover = is_maximizing ? this->symbol : opponent_symbol();
+    std::vector<bgf::Move<char>> moves = sim_board.get_valid_moves(mover);
+    // AI: a player whose pieces are all blocked has no move, so score it as neutral
+    if (moves.empty()) return 0;
+
+    int best_score = is_maximizing ? std::numeric_limits<int>::min()
+                                   : std::numeric_limits<int>::max();
+
+    for (const auto& move : moves) {
+        // AI: undo_move can't be used here (it only clears the destination cell and never puts the piece
+        // AI: back at its origin), so every branch plays on its own clone of the board instead
+        std::unique_ptr<bgf::Board<char>> child = sim_board.clone();
+        if (!child) continue;
+        child->update_board(move);
+
+        int score = minimax(*child, depth + 1, !is_maximizing);
+        best_score = is_maximizing ? std::max(best_score, score)
+                                   : std::min(best_score, score);
+    }
+    return best_score;
+}
+
+std::optional<bgf::Move<char>> FourByFourMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+
+    std::vector<bgf::Move<char>> candidates = board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+
+    // AI: start from the first move, then keep the move with the best minimax score
+    bgf::Move<char> best_move = candidates[0];
+    int best_score = std::numeric_limits<int>::min();
+    for (const auto& move : candidates) {
+        std::unique_ptr<bgf::Board<char>> child = board->clone();
+        if (!child) return std::nullopt;
+        child->update_board(move);
+
+        int score = minimax(*child, 1, false);
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
+
 
 // ==================== XOConsoleUI ====================
 
@@ -212,6 +288,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> FourByFourConsoleUI::setup_pla
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<FourByFourMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

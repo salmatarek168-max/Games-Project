@@ -125,22 +125,54 @@ char FiveByFiveMinimaxPlayer::opponent_symbol() const {
 }
 
 
-int FiveByFiveMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
+// AI: looks at every line of 3 cells. A line that only one player has marks in is still useful
+// to that player, and it is worth more the closer it is to being complete
+int FiveByFiveMinimaxPlayer::evaluate(const bgf::Board<char>& sim_board) const {
+    const int dirs[4][2]{ {0, 1}, {1, 0}, {1, 1}, {1, -1} };
+    const int weight[4]{ 0, 1, 5, 100 }; // AI: value of 0, 1, 2 or 3 marks in one line
+    int score = 0;
 
 
-    if (sim_board.is_win(self_probe)) return 10 - depth;
-    if (sim_board.is_win(opp_probe)) return depth - 10;
-    if (sim_board.is_draw(self_probe)) return 0;
+    for (int i = 0; i < sim_board.get_rows(); ++i) {
+        for (int j = 0; j < sim_board.get_columns(); ++j) {
+            for (const auto& d : dirs) {
+                if (!sim_board.in_bounds(i + 2 * d[0], j + 2 * d[1])) continue;
+
+
+                int mine = 0;
+                int theirs = 0;
+                for (int k = 0; k < 3; ++k) {
+                    char cell = sim_board.get_cell(i + k * d[0], j + k * d[1]);
+                    if (cell == this->symbol) ++mine;
+                    else if (cell == opponent_symbol()) ++theirs;
+                }
+
+
+                if (theirs == 0) score += weight[mine];
+                if (mine == 0) score -= weight[theirs]; // AI: subtracting makes the AI block you
+            }
+        }
+    }
+    return score;
+}
+
+
+int FiveByFiveMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const {
+    // AI: the game ends after 24 moves; a real result matters more than any estimate
+    if (sim_board.is_win(*this)) return 100000;
+    if (sim_board.is_lose(*this)) return -100000;
+    if (sim_board.is_draw(*this)) return 0;
+    if (depth == 0) return evaluate(sim_board); // AI: stop here so the move stays fast
 
 
     if (is_maximizing) {
         int best_score = std::numeric_limits<int>::min();
         for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
             sim_board.update_board(move);
-            best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
+            best_score = std::max(best_score, minimax(sim_board, depth - 1, alpha, beta, false));
             sim_board.undo_move(move);
+            alpha = std::max(alpha, best_score);
+            if (alpha >= beta) break; // AI: the opponent would never allow this branch
         }
         return best_score;
     }
@@ -148,13 +180,15 @@ int FiveByFiveMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, boo
         int best_score = std::numeric_limits<int>::max();
         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
             sim_board.update_board(move);
-            best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
+            best_score = std::min(best_score, minimax(sim_board, depth - 1, alpha, beta, true));
             sim_board.undo_move(move);
+            beta = std::min(beta, best_score);
+            if (alpha >= beta) break; // AI: we already have a better option elsewhere
         }
         return best_score;
     }
 }
- 
+
 std::optional<bgf::Move<char>> FiveByFiveMinimaxPlayer::choose_move() {
     const bgf::Board<char>* board = this->get_board_ptr();
     if (!board) return std::nullopt;
@@ -168,13 +202,19 @@ std::optional<bgf::Move<char>> FiveByFiveMinimaxPlayer::choose_move() {
     if (candidates.empty()) return std::nullopt;
 
 
+    // AI: look 4 moves ahead early on, and solve the game exactly when 10 or fewer moves are left
+    int moves_left = 24 - sim_board->get_n_moves();
+    int depth = (moves_left <= 10) ? moves_left : 4;
+
+
     int best_score = std::numeric_limits<int>::min();
     std::optional<bgf::Move<char>> best_move = std::nullopt;
 
 
     for (const auto& move : candidates) {
         sim_board->update_board(move);
-        int score = minimax(*sim_board, 0, false);
+        // AI: depth - 1 because this move is already the first one
+        int score = minimax(*sim_board, depth - 1, best_score, std::numeric_limits<int>::max(), false);
         sim_board->undo_move(move);
 
 

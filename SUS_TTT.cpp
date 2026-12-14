@@ -116,82 +116,107 @@ std::vector<bgf::Move<char>> SUSBoard::get_valid_moves(char symbol) const {
 }
 
 
-// ==================== XOMinimaxPlayer ====================
+// ==================== SUSMinimaxPlayer ====================
 
-//
-// XOMinimaxPlayer::XOMinimaxPlayer(std::string name, char symbol)
-//     : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
-// }
-//
-//
-// char XOMinimaxPlayer::opponent_symbol() const {
-//     return (this->symbol == 'X') ? 'O' : 'X';
-// }
-//
-//
-// int XOMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-//     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-//     bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
-//
-//
-//     if (sim_board.is_win(self_probe)) return 10 - depth;
-//     if (sim_board.is_win(opp_probe)) return depth - 10;
-//     if (sim_board.is_draw(self_probe)) return 0;
-//
-//
-//     if (is_maximizing) {
-//         int best_score = std::numeric_limits<int>::min();
-//         for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
-//             sim_board.update_board(move);
-//             best_score = std::max(best_score, minimax(sim_board, depth + 1, false));
-//             sim_board.undo_move(move);
-//         }
-//         return best_score;
-//     }
-//     else {
-//         int best_score = std::numeric_limits<int>::max();
-//         for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
-//             sim_board.update_board(move);
-//             best_score = std::min(best_score, minimax(sim_board, depth + 1, true));
-//             sim_board.undo_move(move);
-//         }
-//         return best_score;
-//     }
-// }
-//
-// std::optional<bgf::Move<char>> XOMinimaxPlayer::choose_move() {
-//     const bgf::Board<char>* board = this->get_board_ptr();
-//     if (!board) return std::nullopt;
-//
-//
-//     std::unique_ptr<bgf::Board<char>> sim_board = board->clone();
-//     if (!sim_board) return std::nullopt;
-//
-//
-//     std::vector<bgf::Move<char>> candidates = sim_board->get_valid_moves(this->symbol);
-//     if (candidates.empty()) return std::nullopt;
-//
-//
-//     int best_score = std::numeric_limits<int>::min();
-//     std::optional<bgf::Move<char>> best_move = std::nullopt;
-//
-//
-//     for (const auto& move : candidates) {
-//         sim_board->update_board(move);
-//         int score = minimax(*sim_board, 0, false);
-//         sim_board->undo_move(move);
-//
-//
-//         if (score > best_score) {
-//             best_score = score;
-//             best_move = move;
-//         }
-//     }
-//
-//
-//     return best_move;
-// }
-//
+
+SUSMinimaxPlayer::SUSMinimaxPlayer(std::string name, char symbol)
+    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
+}
+
+
+char SUSMinimaxPlayer::opponent_symbol() const {
+    // AI: in SUS each player only ever places their own letter, so the opponent is the other one
+    return (this->symbol == 'S') ? 'U' : 'S';
+}
+
+
+int SUSMinimaxPlayer::count_points(const std::array<std::array<char, 3>, 3>& grid, int x, int y) const {
+    // AI: same rule as SUSBoard::scoreCounter (count the S-U-S lines through the cell just played),
+    // AI: but done on the AI's own grid so the real board's scores and cout are never touched
+    int count = 0;
+
+    if (grid[x][0] == 'S' && grid[x][1] == 'U' && grid[x][2] == 'S') count++;
+    if (grid[0][y] == 'S' && grid[1][y] == 'U' && grid[2][y] == 'S') count++;
+
+    if (x == y && grid[0][0] == 'S' && grid[1][1] == 'U' && grid[2][2] == 'S') count++;
+    if (x + y == 2 && grid[0][2] == 'S' && grid[1][1] == 'U' && grid[2][0] == 'S') count++;
+
+    return count;
+}
+
+
+int SUSMinimaxPlayer::minimax(std::array<std::array<char, 3>, 3>& grid, int depth, bool is_maximizing,
+                              int score_self, int score_opp) const {
+    char mover = is_maximizing ? this->symbol : opponent_symbol();
+    bool any_move = false;
+    int best_score = is_maximizing ? std::numeric_limits<int>::min()
+                                   : std::numeric_limits<int>::max();
+
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            if (grid[i][j] != BLANK) continue;
+            any_move = true;
+
+            // AI: points go to whoever placed the letter that completed S-U-S
+            grid[i][j] = mover;
+            int points = count_points(grid, i, j);
+            int score = is_maximizing
+                ? minimax(grid, depth + 1, false, score_self + points, score_opp)
+                : minimax(grid, depth + 1, true, score_self, score_opp + points);
+            grid[i][j] = BLANK;
+
+            best_score = is_maximizing ? std::max(best_score, score)
+                                       : std::min(best_score, score);
+        }
+    }
+
+    // AI: board is full (same as is_win / is_draw at 9 moves), the higher score wins
+    if (!any_move) {
+        if (score_self > score_opp) return 10 - depth;
+        if (score_self < score_opp) return depth - 10;
+        return 0;
+    }
+
+    return best_score;
+}
+
+
+std::optional<bgf::Move<char>> SUSMinimaxPlayer::choose_move() {
+    const bgf::Board<char>* board = this->get_board_ptr();
+    if (!board) return std::nullopt;
+
+
+    std::vector<bgf::Move<char>> candidates = board->get_valid_moves(this->symbol);
+    if (candidates.empty()) return std::nullopt;
+
+
+    // AI: copy the board into a plain grid so the search never calls update_board / undo_move
+    std::array<std::array<char, 3>, 3> grid;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            grid[i][j] = board->get_cell(i, j);
+
+
+    // AI: the 3x3 board is small enough to search every move to the end, so no depth limit is needed
+    bgf::Move<char> best_move = candidates[0];
+    int best_score = std::numeric_limits<int>::min();
+    for (const auto& move : candidates) {
+        int x = move.get_x();
+        int y = move.get_y();
+
+        grid[x][y] = this->symbol;
+        int points = count_points(grid, x, y);
+        int score = minimax(grid, 1, false, points, 0);
+        grid[x][y] = BLANK;
+
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move;
+}
+
 
 // ==================== XOConsoleUI ====================
 
@@ -210,8 +235,8 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> SUSConsoleUI::setup_players() 
         switch (type) {
         case bgf::PlayerType::RANDOM:
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        // case bgf::PlayerType::AI:
-        //     return std::make_shared<XOMinimaxPlayer>(name, symbol);
+        case bgf::PlayerType::AI:
+            return std::make_shared<SUSMinimaxPlayer>(name, symbol);
         case bgf::PlayerType::HUMAN:
         default:
             return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);

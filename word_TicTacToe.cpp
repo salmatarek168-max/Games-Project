@@ -19,10 +19,6 @@ const std::unordered_set<std::string>& word_board::getDict()  {
     static std::unordered_set<std::string> words=[] {
         std:: unordered_set<std::string> w;
         std::ifstream file("dic.txt");
-        if (!file) {
-            std::cout<<"Error";
-            return w;
-        }
         std::string line;
         while (file>>line) {
             w.insert(line);
@@ -127,13 +123,11 @@ char wordMinimaxPlayer::opponent_symbol() const {
 
 
 int wordMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
-    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
-
-
-    if (sim_board.is_win(self_probe)) return 10 - depth;
-    if (sim_board.is_win(opp_probe)) return depth - 10;
-    if (sim_board.is_draw(self_probe)) return 0;
+    // AI: a word on the board was made by whoever moved LAST
+    if (sim_board.is_win(*this))
+        return is_maximizing ? depth - 10 : 10 - depth;
+    // AI: stop after the opponent's reply (depth 2) so it stays fast
+    if (sim_board.is_draw(*this) || depth >= 2) return 0;
 
 
     if (is_maximizing) {
@@ -155,7 +149,7 @@ int wordMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_m
         return best_score;
     }
 }
- 
+
 std::optional<bgf::Move<char>> wordMinimaxPlayer::choose_move() {
     const bgf::Board<char>* board = this->get_board_ptr();
     if (!board) return std::nullopt;
@@ -178,7 +172,19 @@ std::optional<bgf::Move<char>> wordMinimaxPlayer::choose_move() {
     }
 
 
-    return candidates[0];
+    // AI: no winning move, so pick the move with the best minimax score
+    bgf::Move<char> best_move = candidates[0];
+    int best_score = std::numeric_limits<int>::min();
+    for (const auto& move : candidates) {
+        sim_board->update_board(move);
+        int score = minimax(*sim_board, 1, false);
+        sim_board->undo_move(move);
+        if (score > best_score) {
+            best_score = score;
+            best_move = move;
+        }
+    }
+    return best_move;
 }
 
 
