@@ -28,7 +28,10 @@ bool InfinityBoard::update_board(const bgf::Move<char>& move) {
     ++n_moves;
 
     Removed r;
-    if (history.size()>6) {
+    bgf::Player<char> mover("mover", sym, bgf::PlayerType::HUMAN);
+    bool just_won = is_win(mover);
+
+    if (!just_won && history.size() > 6) {
         std::pair<int,int> p= history.front();
         int x=p.first;
         int y=p.second;
@@ -82,7 +85,7 @@ bool InfinityBoard::is_win(const bgf::Player<char>& player) const {
 
 
 bool InfinityBoard::is_draw(const bgf::Player<char>& player) const {
-    return n_moves == 9 && !is_win(player);
+    return false ;
 }
 
 
@@ -93,7 +96,7 @@ std::unique_ptr<bgf::Board<char>> InfinityBoard::clone() const {
 
 std::vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
-    moves.reserve(9 - n_moves);
+    moves.reserve(9);
 
 
     for (int i = 0; i < rows; ++i) {
@@ -119,6 +122,7 @@ char InfinityMinimaxPlayer::opponent_symbol() const {
     return (this->symbol == 'X') ? 'O' : 'X';
 }
 
+constexpr int depth_limit=4;
 
 int InfinityMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
@@ -128,6 +132,9 @@ int InfinityMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool 
     if (sim_board.is_win(self_probe)) return 10 - depth;
     if (sim_board.is_win(opp_probe)) return depth - 10;
     if (sim_board.is_draw(self_probe)) return 0;
+    if (depth>=depth_limit) {
+        return 0;
+    }
 
 
     if (is_maximizing) {
