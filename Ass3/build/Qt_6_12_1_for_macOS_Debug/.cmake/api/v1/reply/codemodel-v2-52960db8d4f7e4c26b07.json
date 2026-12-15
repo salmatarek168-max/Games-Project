@@ -1,0 +1,79 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-03a0c0f5e26303b8d697.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "Ass3",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "Ass3::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-Ass3-Debug-c0ac8c3ca9aa94e15032.json",
+					"name" : "Ass3",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "Ass3_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-Ass3_autogen-Debug-001e10427139f0ffa00e.json",
+					"name" : "Ass3_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "Ass3_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-Ass3_autogen_timestamp_deps-Debug-aaa4b33c982621073983.json",
+					"name" : "Ass3_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/ahmeda.baky/Games-Prpject/Ass3/build/Qt_6_12_1_for_macOS_Debug",
+		"source" : "/Users/ahmeda.baky/Games-Prpject/Ass3"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}
