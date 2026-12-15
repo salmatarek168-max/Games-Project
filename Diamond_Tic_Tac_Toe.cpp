@@ -39,19 +39,50 @@ bool Diamond_Tic_Tac_ToeBoard::undo_move(const bgf::Move<char>& move) {
     --n_moves;
     return true;
 }
+int Diamond_Tic_Tac_ToeBoard::count_line(int r, int c, int dr, int dc, char s) const {
+    int count = 0;
+    for (int k = 0; k < 5; ++k) {
+        int x=r+k*dr;
+        int y=c+k*dc;
+        if (!in_bounds(x, y) || board[x][y] != s) {
+            break;
+        }
+        count ++;
+    }
+    return count;
+}
 
 bool Diamond_Tic_Tac_ToeBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
-
-    for (int i = 0; i < 3; ++i) {
-        if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
-            (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
-            return true;
+    const int dirs[4][2]={{1,0},{0,1},{1,1},{1,-1}};
+    for (int i = 0; i < 5; ++i) {
+        for (int j = 0; j < 5; ++j) {
+            for (int d=0; d<4; ++d) {
+                if (count_line(i, j, dirs[d][0], dirs[d][1], s)>=4) {
+                    for (int a = 0; a < 5; ++a) {
+                        for (int b = 0; b < 5; ++b) {
+                            for (int e = 0; e < 4; ++e) {
+                                if (e == d) continue;
+                                if (count_line(a, b, dirs[e][0], dirs[e][1], s) >= 3) {
+                                    int shared = 0;
+                                    for (int p = 0; p < 4; ++p) {
+                                        for (int q = 0; q < 3; ++q) {
+                                            if (i + p * dirs[d][0] == a + q * dirs[e][0] &&
+                                                j + p * dirs[d][1] == b + q * dirs[e][1]) {
+                                                ++shared;
+                                                }
+                                        }
+                                    }
+                                    if (shared <= 1) return true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
-
-    return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
-        (board[0][2] == s && board[1][1] == s && board[2][0] == s);
+    return false;
 }
 
 bool Diamond_Tic_Tac_ToeBoard::is_draw(const bgf::Player<char>& player) const {
@@ -85,6 +116,7 @@ Diamond_Tic_Tac_ToeMinimaxPlayer::Diamond_Tic_Tac_ToeMinimaxPlayer(std::string n
 char Diamond_Tic_Tac_ToeMinimaxPlayer::opponent_symbol() const {
     return (this->symbol == 'X') ? 'O' : 'X';
 }
+constexpr int depth_limit=4;
 
 int Diamond_Tic_Tac_ToeMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
     bgf::Player<char> self_probe(this->name, this->symbol, bgf::PlayerType::AI);
@@ -93,6 +125,9 @@ int Diamond_Tic_Tac_ToeMinimaxPlayer::minimax(bgf::Board<char>& sim_board, int d
     if (sim_board.is_win(self_probe)) return 10 - depth;
     if (sim_board.is_win(opp_probe)) return depth - 10;
     if (sim_board.is_draw(self_probe)) return 0;
+    if (depth == depth_limit) {
+        return 0;
+    }
 
     if (is_maximizing) {
         int best_score = std::numeric_limits<int>::min();
@@ -172,13 +207,35 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> Diamond_Tic_Tac_ToeConsoleUI::
 std::optional<bgf::Move<char>> Diamond_Tic_Tac_ToeConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << "\n" << player.get_name() << " (" << player.get_symbol()
-        << "), enter x and y (0 to 2): ";
+        << "), enter x and y (0 to 4): ";
 
     while (!(std::cin >> x >> y) || x < 0 || x > 4 || y < 0 || y > 4) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+        std::cout << "Invalid input. Please enter two numbers between 0 and 4: ";
     }
 
     return bgf::Move<char>(x, y, player.get_symbol());
+}
+void Diamond_Tic_Tac_ToeConsoleUI::display_board_matrix(const std::vector<std::vector<char>>& matrix) const {
+    int n = static_cast<int>(matrix.size());
+    int size = 2 * n - 1;
+
+    std::cout << "\n";
+    for (int row = 0; row < size; ++row) {
+        std::cout << "    ";
+        for (int col = 0; col < size; ++col) {
+            bool printed = false;
+            for (int i = 0; i < n && !printed; ++i) {
+                int j = row - i;
+                if (j >= 0 && j < n && i - j + (n - 1) == col) {
+                    std::cout << matrix[i][j] << "(" << i << "," << j << ") ";
+                    printed = true;
+                }
+            }
+            if (!printed) std::cout << "      ";
+        }
+        std::cout << "\n";
+    }
+    std::cout << std::endl;
 }
