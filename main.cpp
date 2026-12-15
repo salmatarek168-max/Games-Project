@@ -24,7 +24,7 @@ void play_xo() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-
+//
 void play_SUS() {
     auto ui = std::make_shared<SUSConsoleUI>();
     auto board = std::make_shared<SUSBoard>();
