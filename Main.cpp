@@ -12,6 +12,7 @@
 #include "Memory_Tic_Tac_Toe.h"
 #include "FourByFour_Tic_Tac_Toe.h"
 #include "Pyramid_Tic_Tac_Toe.h"
+#include "Diamond_Tic_Tac_Toe.h"
 
 
 void play_xo() {
@@ -23,7 +24,7 @@ void play_xo() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
-
+//
 void play_SUS() {
     auto ui = std::make_shared<SUSConsoleUI>();
     auto board = std::make_shared<SUSBoard>();
@@ -79,6 +80,16 @@ void play_word() {
 void play_misere() {
     auto ui = std::make_shared<Misere_Tic_Tac_ToeConsoleUI>();
     auto board = std::make_shared<Misere_Tic_Tac_ToeBoard>();
+    auto players = ui->setup_players();
+
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
+void play_diamond() {
+    auto ui = std::make_shared<Diamond_Tic_Tac_ToeConsoleUI>();
+    auto board = std::make_shared<Diamond_Tic_Tac_ToeBoard>();
     auto players = ui->setup_players();
 
 
@@ -146,6 +157,7 @@ int main() {
             <<"3.Five By Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
             <<"5.Misere Tic Tac Toe\n"
+            <<"6.Diamond Tic Tac Toe\n"
             <<"7.Four By Four Tic Tac Toe\n"
             <<"8.Pyramid Tic Tac Toe\n"
             <<"9.Numerical Tic Tac Toe\n"
@@ -183,6 +195,9 @@ int main() {
                 break;
             case 5:
                 play_misere();
+                break;
+            case 6:
+                play_diamond();
                 break;
             case 7:
                 play_four_by_four();
