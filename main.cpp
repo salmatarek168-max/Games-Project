@@ -158,6 +158,7 @@ int main() {
             <<"4.Word Tic Tac Toe\n"
             <<"5.Misere Tic Tac Toe\n"
             <<"6.Diamond Tic Tac Toe\n"
+            <<"6. Diamond Tic Tac Toe\n"
             <<"7.Four By Four Tic Tac Toe\n"
             <<"8.Pyramid Tic Tac Toe\n"
             <<"9.Numerical Tic Tac Toe\n"
