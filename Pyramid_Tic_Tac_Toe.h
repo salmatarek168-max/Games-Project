@@ -27,6 +27,21 @@ public:
 };
 
 
+// AI: added, this whole class is new
+class PyramidMinimaxPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+    int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+
+
+public:
+    PyramidMinimaxPlayer(std::string name, char symbol);
+
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+
 class PyramidConsoleUI : public bgf::ConsoleUI<char> {
 public:
     PyramidConsoleUI();
