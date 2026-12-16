@@ -38,6 +38,8 @@ qt_add_executable(Ass3
     Memory_Tic_Tac_Toe.h
     Infinity_Tic_Tac_Toe.cpp
     Infinity_Tic_Tac_Toe.h
+    numericalwindow.cpp
+    numericalwindow.h
 
 )
 

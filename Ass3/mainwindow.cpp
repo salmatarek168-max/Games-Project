@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+
 #include "XO_Game.h"
 #include "Misere_Tic_Tac_Toe.h"
 #include "FiveByFive_TTT.h"
@@ -12,6 +13,7 @@
 #include "Infinity_Tic_Tac_Toe.h"
 #include "Diamond_Tic_Tac_Toe.h"
 #include "Memory_Tic_Tac_Toe.h"
+#include "numericalwindow.h"
 
 #include <QWidget>
 #include <QVBoxLayout>
@@ -22,14 +24,47 @@
 #include <QDir>
 #include <QFile>
 #include <QCoreApplication>
+#include <QSizePolicy>
 #include <algorithm>
+
+// ===== Theme colors: change them here only =====
+// Background E8EEF3, cells FAFBFC, border A9BCCB, buttons 8FA9BE, text 2C3E50
+static const char* kCellStyle =
+    "QPushButton { background-color: #FAFBFC; color: #2C3E50; "
+    "border: 2px solid #A9BCCB; border-radius: 8px; } "
+    "QPushButton:hover { background-color: #E4ECF2; }";
+
+static const char* kSelectedStyle =
+    "QPushButton { background-color: #FFF3B0; color: #2C3E50; "
+    "border: 2px solid #A9BCCB; border-radius: 8px; }";
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setWindowTitle("FCAI Board Games");
+
+    // Soft slate background, dark slate text, calm buttons and dropdowns
+    setStyleSheet(
+        "QMainWindow, QWidget#central { background-color: #E8EEF3; } "
+        "QLabel { color: #2C3E50; font-size: 14px; } "
+        "QMessageBox { background-color: #2C3E50; } "
+        "QMessageBox QLabel { color: #E8EEF3; } "
+        "QComboBox { background-color: #FAFBFC; color: #2C3E50; "
+        "border: 1px solid #A9BCCB; border-radius: 6px; padding: 4px; } "
+        "QComboBox QAbstractItemView { background-color: #FAFBFC; color: #2C3E50; "
+        "selection-background-color: #A9BCCB; selection-color: #2C3E50; } "
+        "QPushButton#actionBtn { background-color: #8FA9BE; color: #FFFFFF; "
+        "border-radius: 8px; padding: 8px; font-weight: bold; } "
+        "QPushButton#actionBtn:hover { background-color: #7A95AB; }"
+        );
+
+    // A normal desktop-sized window that the user can freely resize / zoom / full-screen
+    resize(620, 780);
+    setMinimumSize(460, 620);
+
     locateDictionary(); // must happen before any Word game is created
     buildGameList();
 
     QWidget* central = new QWidget(this);
+    central->setObjectName("central");
     setCentralWidget(central);
     QVBoxLayout* mainLayout = new QVBoxLayout(central);
 
@@ -68,17 +103,39 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     // Start button
     QPushButton* startBtn = new QPushButton("Start New Game");
+    startBtn->setObjectName("actionBtn");
     mainLayout->addWidget(startBtn);
     connect(startBtn, &QPushButton::clicked, this, &MainWindow::startGame);
+
+    // Numerical Tic-Tac-Toe uses int, so it opens in its own window
+    QPushButton* numericalBtn = new QPushButton("Open Numerical Tic-Tac-Toe");
+    numericalBtn->setObjectName("actionBtn");
+    mainLayout->addWidget(numericalBtn);
+    connect(numericalBtn, &QPushButton::clicked, this, [this]() {
+        if (!numericalWindow) numericalWindow = new NumericalWindow();
+        numericalWindow->show();
+        numericalWindow->raise();
+    });
 
     // Status label
     statusLabel = new QLabel("");
     statusLabel->setAlignment(Qt::AlignCenter);
+    statusLabel->setStyleSheet("QLabel { font-size: 16px; font-weight: bold; color: #2C3E50; }");
     mainLayout->addWidget(statusLabel);
 
-    // Board grid (filled by rebuildGrid)
-    grid = new QGridLayout();
-    mainLayout->addLayout(grid);
+    // Board area: it takes ALL the remaining space (stretch = 1).
+    // The board is a square widget placed in the middle of it (see updateBoardGeometry),
+    // so the cells stay square and grow together with the window.
+    boardHolder = new QWidget();
+    boardHolder->setMinimumSize(300, 300);
+    boardHolder->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    boardHolder->installEventFilter(this);
+    mainLayout->addWidget(boardHolder, 1);
+
+    boardWidget = new QWidget(boardHolder);
+    grid = new QGridLayout(boardWidget);
+    grid->setSpacing(4);
+    grid->setContentsMargins(0, 0, 0, 0);
 
     // Connect after everything exists, so it doesn't fire too early
     connect(gameBox, &QComboBox::currentIndexChanged, this, [this](int) { onGameChanged(); });
@@ -110,10 +167,14 @@ void MainWindow::buildGameList() {
         []() { return std::make_shared<Misere_Tic_Tac_ToeBoard>(); },
         [](const std::string& n, char s) { return std::make_shared<Misere_Tic_Tac_ToeMinimaxPlayer>(n, s); });
 
-    // No Smart AI here: its minimax would search ~24 moves deep and freeze the window
-    add("5 x 5 Tic-Tac-Toe", 5, 5,
-        []() { return std::make_shared<FiveByFive_TTT>(); },
-        nullptr);
+    // 5x5: the game ends after 24 moves, and whoever has more 3-in-a-rows wins.
+    // The minimax player uses alpha-beta and a limited depth, so it is fast enough.
+    {
+        auto& g = add("5 x 5 Tic-Tac-Toe", 5, 5,
+                      []() { return std::make_shared<FiveByFive_TTT>(); },
+                      [](const std::string& n, char s) { return std::make_shared<FiveByFiveMinimaxPlayer>(n, s); });
+        g.endAfterMoves = 24; // the GUI shows the result itself when 24 moves are played
+    }
 
     // Word: the human also picks a letter, and the game reads dic.txt
     {
@@ -157,11 +218,10 @@ void MainWindow::buildGameList() {
     }
 
     // Pyramid: 3x5 matrix, the '#' cells are not part of the pyramid so they are hidden
-    // (no Smart AI class exists for Pyramid)
     {
         auto& g = add("Pyramid Tic-Tac-Toe", 3, 5,
                       []() { return std::make_shared<PyramidBoard>(); },
-                      nullptr);
+                      [](const std::string& n, char s) { return std::make_shared<PyramidMinimaxPlayer>(n, s); });
         g.hideBlocked = true;
     }
 
@@ -239,19 +299,25 @@ void MainWindow::rebuildGrid() {
     cells.clear();
     selR = selC = -1;
 
+    // Forget the stretch values of the previous game
+    for (int i = 0; i < 16; ++i) {
+        grid->setRowStretch(i, 0);
+        grid->setColumnStretch(i, 0);
+    }
+
     const GameInfo& info = games[gameBox->currentIndex()];
 
     // A diamond needs a bigger grid on screen (2n-1) because the matrix is rotated
-    int gridRows = info.diamond ? 2 * info.rows - 1 : info.rows;
-    int gridCols = info.diamond ? 2 * info.cols - 1 : info.cols;
-    int dim = std::max(gridRows, gridCols);
+    gridR = info.diamond ? 2 * info.rows - 1 : info.rows;
+    gridC = info.diamond ? 2 * info.cols - 1 : info.cols;
 
-    int size = (dim <= 3) ? 100 : (dim <= 5 ? 70 : (dim <= 7 ? 60 : 46));
-    int pt   = (dim <= 3) ? 36  : (dim <= 5 ? 22 : (dim <= 7 ? 18 : 14));
+    // Every row and column gets the same share of the space, so all cells have the same size
+    for (int i = 0; i < gridR; ++i) grid->setRowStretch(i, 1);
+    for (int i = 0; i < gridC; ++i) grid->setColumnStretch(i, 1);
 
     QFont font;
-    font.setPointSize(pt);
     font.setBold(true);
+    font.setPixelSize(32); // temporary: updateBoardGeometry() sets the real size
 
     cells.resize(info.rows);
     for (int r = 0; r < info.rows; ++r) {
@@ -259,7 +325,13 @@ void MainWindow::rebuildGrid() {
         for (int c = 0; c < info.cols; ++c) {
             QPushButton* b = new QPushButton(" ");
             b->setFont(font);
-            b->setFixedSize(size, size);
+            b->setStyleSheet(kCellStyle); // slate theme for the cell
+
+            // No fixed size: the button grows and shrinks with the board.
+            QSizePolicy sp(QSizePolicy::Expanding, QSizePolicy::Expanding);
+            sp.setRetainSizeWhenHidden(true); // hidden Pyramid cells keep their place
+            b->setSizePolicy(sp);
+            b->setMinimumSize(10, 10);
 
             // Normal games: cell (r, c) goes at row r, column c.
             // Diamond: the same cell goes at row r+c, column r-c+(n-1), which rotates the board.
@@ -276,14 +348,48 @@ void MainWindow::rebuildGrid() {
         }
     }
 
-    // Shrink or grow the window to fit the new grid
-    QTimer::singleShot(0, this, [this]() { adjustSize(); });
+    // Fit the new board to the free area (now, and once more after the layout settled)
+    updateBoardGeometry();
+    QTimer::singleShot(0, this, [this]() { updateBoardGeometry(); });
+}
+
+// Makes the board a centered square-celled grid that fills the free area,
+// and scales the letters with the cell size. Runs whenever the area changes size.
+void MainWindow::updateBoardGeometry() {
+    if (!boardHolder || !boardWidget || !grid || cells.isEmpty()) return;
+
+    const int w = boardHolder->width();
+    const int h = boardHolder->height();
+    if (w <= 0 || h <= 0) return;
+
+    const int gap = grid->spacing();
+    int side = std::min((w - gap * (gridC - 1)) / gridC,
+                        (h - gap * (gridR - 1)) / gridR);
+    side = std::max(side, 20);
+
+    const int bw = side * gridC + gap * (gridC - 1);
+    const int bh = side * gridR + gap * (gridR - 1);
+    boardWidget->setGeometry((w - bw) / 2, (h - bh) / 2, bw, bh);
+
+    // Letters are about 45% of the cell size
+    QFont font;
+    font.setBold(true);
+    font.setPixelSize(std::max(10, int(side * 0.45)));
+    for (auto& row : cells)
+        for (QPushButton* b : row)
+            b->setFont(font);
+}
+
+bool MainWindow::eventFilter(QObject* obj, QEvent* ev) {
+    if (obj == boardHolder && ev->type() == QEvent::Resize)
+        updateBoardGeometry();
+    return QMainWindow::eventFilter(obj, ev);
 }
 
 // Remove the highlight from the selected piece (sliding games)
 void MainWindow::clearSelection() {
     if (selR >= 0 && selR < cells.size() && selC >= 0 && selC < cells[selR].size())
-        cells[selR][selC]->setStyleSheet("");
+        cells[selR][selC]->setStyleSheet(kCellStyle);
     selR = selC = -1;
 }
 
@@ -321,6 +427,7 @@ void MainWindow::startGame() {
     const GameInfo& info = games[gameBox->currentIndex()];
 
     clearSelection();
+    guiOver = false;
 
     auto board = info.makeBoard();
     auto p1 = makePlayer(playerXType->currentIndex(), info.label1, info.sym1);
@@ -336,7 +443,7 @@ void MainWindow::startGame() {
 }
 
 void MainWindow::onCellClicked(int row, int col) {
-    if (!game || game->get_status() != bgf::GameStatus::IN_PROGRESS) return;
+    if (!game || guiOver || game->get_status() != bgf::GameStatus::IN_PROGRESS) return;
 
     // Ignore clicks on a computer's turn
     if (game->get_current_player().get_type() != bgf::PlayerType::HUMAN) return;
@@ -352,7 +459,7 @@ void MainWindow::onCellClicked(int row, int col) {
             clearSelection();
             selR = row;
             selC = col;
-            cells[row][col]->setStyleSheet("QPushButton { background-color: #ffd966; color: black; }");
+            cells[row][col]->setStyleSheet(kSelectedStyle);
             statusLabel->setText("Now click an empty cell next to it");
             return;
         }
@@ -398,7 +505,7 @@ void MainWindow::onCellClicked(int row, int col) {
 
 // Computer players play one move at a time, with a short pause so you can watch
 void MainWindow::runAiTurns() {
-    if (!game || game->get_status() != bgf::GameStatus::IN_PROGRESS) return;
+    if (!game || guiOver || game->get_status() != bgf::GameStatus::IN_PROGRESS) return;
     if (game->get_current_player().get_type() == bgf::PlayerType::HUMAN) return;
 
     int myId = gameId;
@@ -420,7 +527,16 @@ void MainWindow::runAiTurns() {
 // Redraw all buttons and the status label from the framework's board
 void MainWindow::updateScreen() {
     const GameInfo& info = games[gameBox->currentIndex()];
-    bool isOver = (game->get_status() != bgf::GameStatus::IN_PROGRESS);
+    const bool engineOver = (game->get_status() != bgf::GameStatus::IN_PROGRESS);
+
+    // Some games (5x5) end after a fixed number of moves. If the engine did not stop the game
+    // by itself, the GUI stops it here and works out the result from the board.
+    if (!engineOver && !guiOver && info.endAfterMoves > 0 &&
+        game->get_board().get_n_moves() >= info.endAfterMoves) {
+        guiOver = true;
+    }
+
+    const bool isOver = engineOver || guiOver;
 
     // Memory: while playing show the hidden board, when the game ends show the real symbols
     std::vector<std::vector<char>> matrix = (isOver && info.revealAtEnd)
@@ -438,7 +554,22 @@ void MainWindow::updateScreen() {
     }
 
     if (isOver) {
-        QString msg = QString::fromStdString(game->get_status_message());
+        QString msg;
+        if (engineOver) {
+            msg = QString::fromStdString(game->get_status_message());
+        } else {
+            // The GUI ended the game: ask the board who won (is_win checks the player it is given)
+            const bgf::Board<char>& b = game->get_board();
+            bgf::Player<char> first(info.label1, info.sym1, bgf::PlayerType::HUMAN);
+            bgf::Player<char> second(info.label2, info.sym2, bgf::PlayerType::HUMAN);
+
+            if (b.is_win(first))
+                msg = QString::fromUtf8(info.label1) + " wins!";
+            else if (b.is_win(second))
+                msg = QString::fromUtf8(info.label2) + " wins!";
+            else
+                msg = "It's a draw!";
+        }
         statusLabel->setText(msg);
         QMessageBox::information(this, "Game Over", msg);
     } else {
