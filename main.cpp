@@ -8,6 +8,7 @@
 #include "SUS_TTT.h"
 #include <iostream>
 #include "Misere_Tic_Tac_Toe.h"
+#include "Diamond_Tic_Tac_Toe.h"
 #include "Infinity_Tic_Tac_Toe.h"
 #include "Memory_Tic_Tac_Toe.h"
 #include "FourByFour_Tic_Tac_Toe.h"
@@ -135,6 +136,14 @@ void play_Memory() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_Diamond() {
+    auto ui = std::make_shared<Diamond_Tic_Tac_ToeConsoleUI>();
+    auto board = std::make_shared<Diamond_Tic_Tac_ToeBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
@@ -146,6 +155,7 @@ int main() {
             <<"3.Five By Five Tic Tac Toe\n"
             <<"4.Word Tic Tac Toe\n"
             <<"5.Misere Tic Tac Toe\n"
+            <<"6.Diamond Tic Tac Toe\n"
             <<"7.Four By Four Tic Tac Toe\n"
             <<"8.Pyramid Tic Tac Toe\n"
             <<"9.Numerical Tic Tac Toe\n"
@@ -183,6 +193,9 @@ int main() {
                 break;
             case 5:
                 play_misere();
+                break;
+            case 6:
+                play_Diamond();
                 break;
             case 7:
                 play_four_by_four();
