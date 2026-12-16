@@ -42,32 +42,47 @@ NumericalWindow::NumericalWindow(QWidget *parent) : QWidget(parent) {
     QVBoxLayout* mainLayout = new QVBoxLayout(this);
     QStringList types = { "Human", "Random Computer", "Smart AI" };
 
+    // Top controls: a narrow, centered panel so the labels, dropdowns and button stay close together
+    QWidget* controlsPanel = new QWidget();
+    controlsPanel->setFixedWidth(440); // change this number to make the top area wider / narrower
+    QVBoxLayout* panelLayout = new QVBoxLayout(controlsPanel);
+    panelLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->addWidget(controlsPanel, 0, Qt::AlignHCenter);
+
+    const int kLabelWidth = 175; // same label width on every row so the dropdowns line up
+
     // First player = odd numbers
     QHBoxLayout* oddRow = new QHBoxLayout();
-    oddRow->addWidget(new QLabel("Player odd (1,3,5,7,9):"));
+    QLabel* oddLabel = new QLabel("Player odd (1,3,5,7,9):");
+    oddLabel->setFixedWidth(kLabelWidth);
+    oddRow->addWidget(oddLabel);
     oddType = new QComboBox();
     oddType->addItems(types);
-    oddRow->addWidget(oddType);
-    mainLayout->addLayout(oddRow);
+    oddRow->addWidget(oddType, 1);
+    panelLayout->addLayout(oddRow);
 
     // Second player = even numbers
     QHBoxLayout* evenRow = new QHBoxLayout();
-    evenRow->addWidget(new QLabel("Player even (2,4,6,8):"));
+    QLabel* evenLabel = new QLabel("Player even (2,4,6,8):");
+    evenLabel->setFixedWidth(kLabelWidth);
+    evenRow->addWidget(evenLabel);
     evenType = new QComboBox();
     evenType->addItems(types);
-    evenRow->addWidget(evenType);
-    mainLayout->addLayout(evenRow);
+    evenRow->addWidget(evenType, 1);
+    panelLayout->addLayout(evenRow);
 
     // The number the human wants to place
     QHBoxLayout* numRow = new QHBoxLayout();
-    numRow->addWidget(new QLabel("Number to place:"));
+    QLabel* numLabel = new QLabel("Number to place:");
+    numLabel->setFixedWidth(kLabelWidth);
+    numRow->addWidget(numLabel);
     numberBox = new QComboBox();
-    numRow->addWidget(numberBox);
-    mainLayout->addLayout(numRow);
+    numRow->addWidget(numberBox, 1);
+    panelLayout->addLayout(numRow);
 
     QPushButton* startBtn = new QPushButton("Start New Game");
     startBtn->setObjectName("actionBtn");
-    mainLayout->addWidget(startBtn);
+    panelLayout->addWidget(startBtn);
     connect(startBtn, &QPushButton::clicked, this, [this]() { startGame(); });
 
     statusLabel = new QLabel("");
