@@ -1,0 +1,16 @@
+# ninja log v6
+3	1070	1797456024128528690	CMakeFiles/Games_Project.dir/SUS_TTT.cpp.o	da9b00b2c91eaffa
+1	1198	1797456024126721393	CMakeFiles/Games_Project.dir/XO_Game.cpp.o	3832c2750e2a4e6d
+1	1223	1797456024127274923	CMakeFiles/Games_Project.dir/FiveByFive_TTT.cpp.o	1f77a5db3200cbc5
+1	1261	1797456024127099510	CMakeFiles/Games_Project.dir/Obstacles_Tic_Tac_Toe.cpp.o	6ac03ff5eb33d590
+2	1293	1797456024128305194	CMakeFiles/Games_Project.dir/Misere_Tic_Tac_Toe.cpp.o	bde72140f6b3e06c
+3	1295	1797456024129132220	CMakeFiles/Games_Project.dir/FourInARow_TTT.cpp.o	e3a994914af3b9fc
+1	1331	1797456024126917430	CMakeFiles/Games_Project.dir/Numerical_Tic_Tac_Toe.cpp.o	2c970f46770af12a
+2	1430	1797456024127465586	CMakeFiles/Games_Project.dir/word_TicTacToe.cpp.o	ffd1697e57d0fd42
+3	1479	1797456024129370965	CMakeFiles/Games_Project.dir/Infinity_Tic_Tac_Toe.cpp.o	48cd18f85a19b3d9
+0	1569	1797456024126381149	CMakeFiles/Games_Project.dir/main.cpp.o	2ee13701ce403dbe
+1074	1699	1797456025200379311	CMakeFiles/Games_Project.dir/Memory_Tic_Tac_Toe.cpp.o	1ce847b806b44415
+1223	1851	1797456025349351298	CMakeFiles/Games_Project.dir/Pyramid_Tic_Tac_Toe.cpp.o	ebc277686fc192ec
+1198	1859	1797456025323875306	CMakeFiles/Games_Project.dir/FourByFour_Tic_Tac_Toe.cpp.o	5d57453cf8646a01
+1262	1868	1797456025387688867	CMakeFiles/Games_Project.dir/Diamond_Tic_Tac_Toe.cpp.o	63fb65d68dda07ac
+1868	1925	1797456025994330558	Games_Project	16979802fa8fb4e3

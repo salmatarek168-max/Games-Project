@@ -28,9 +28,11 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a69d5bb3-152f-4e63-8bb0-60f2a7b41d9e" name="Changes" comment="ignore">
+    <list default="true" id="a69d5bb3-152f-4e63-8bb0-60f2a7b41d9e" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ass3/.qtcreator/CMakeLists.txt.user" beforeDir="false" afterPath="$PROJECT_DIR$/Ass3/.qtcreator/CMakeLists.txt.user" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/dic.txt" beforeDir="false" afterPath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/dic.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/qtcsettings.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/qtcsettings.cmake" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -108,24 +110,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration default="true" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true">
-      <method v="2">
-        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
-      </method>
-    </configuration>
   </component>
-  <component name="SelectedDebugProfileService">{
-  &quot;profileIdByStamp&quot;: [
-    {
-      &quot;first&quot;: {
-        &quot;##RUN_CONFIGURATION##&quot;: &quot;CMake Application.Games_Project&quot;,
-        &quot;cmake&quot;: &quot;CMakeBuildProfile:Debug&quot;
-      },
-      &quot;second&quot;: &quot;40cb107c-8c37-43dc-b7cc-ff6a75cc6887&quot;
-    }
-  ],
-  &quot;modificationCount&quot;: 7
-}</component>
+  <component name="SelectedDebugProfileService"><![CDATA[{
+  "profileIdByStamp": [],
+  "modificationCount": 13
+}]]></component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="a69d5bb3-152f-4e63-8bb0-60f2a7b41d9e" name="Changes" comment="" />
@@ -139,7 +128,9 @@
       <workItem from="1796990810844" duration="2468000" />
       <workItem from="1796994340659" duration="9461000" />
       <workItem from="1797081966794" duration="40380000" />
-      <workItem from="1797337156575" duration="18146000" />
+      <workItem from="1797337156575" duration="19117000" />
+      <workItem from="1797510857668" duration="7144000" />
+      <workItem from="1797586969024" duration="3959000" />
     </task>
     <task id="LOCAL-00001" summary="Tic_Tac_Toe_is_Win">
       <option name="closed" value="true" />
