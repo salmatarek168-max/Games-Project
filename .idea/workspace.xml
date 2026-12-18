@@ -29,7 +29,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="a69d5bb3-152f-4e63-8bb0-60f2a7b41d9e" name="Changes" comment="ignore">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ass3/.qtcreator/CMakeLists.txt.user" beforeDir="false" afterPath="$PROJECT_DIR$/Ass3/.qtcreator/CMakeLists.txt.user" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/.cmake/api/v1/query/cache-v2" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Ass3/build/Qt_6_12_1_for_macOS_Debug/.cmake/api/v1/query/cmakeFiles-v1" beforeDir="false" />
