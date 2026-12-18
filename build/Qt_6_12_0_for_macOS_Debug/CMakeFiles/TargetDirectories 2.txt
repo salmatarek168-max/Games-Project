@@ -1,0 +1,3 @@
+/Users/sheriffawzy/Documents/GitHub/Games-Project/build/Qt_6_12_0_for_macOS_Debug/CMakeFiles/Games_Project.dir
+/Users/sheriffawzy/Documents/GitHub/Games-Project/build/Qt_6_12_0_for_macOS_Debug/CMakeFiles/edit_cache.dir
+/Users/sheriffawzy/Documents/GitHub/Games-Project/build/Qt_6_12_0_for_macOS_Debug/CMakeFiles/rebuild_cache.dir
